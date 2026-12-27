@@ -1,10 +1,1 @@
-[
-  {
-    "id": "no_use",
-    "title": "我沒有用",
-    "artist": "怕胖團",
-    "bpm": 130,
-    "audio": "./assets/audio/05 我沒有用，沒辦法給你想要的生活.mp3",
-    "chart": "./assets/charts/no_use.json"
-  }
-]
+[]
