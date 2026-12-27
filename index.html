@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>FALSUS // CHUNI - 雙模式節奏音遊引擎</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <main class="game-shell">
+    <div id="top-controls" class="top-controls">
+      <div id="mode-switcher" class="mode-switcher">
+        <button type="button" data-mode="IN_FALSUS" class="mode-btn active">In Falsus 模式</button>
+        <button type="button" data-mode="CHUNITHM" class="mode-btn">CHUNITHM 模式</button>
+        <span class="switcher-sep"></span>
+        <button type="button" id="difficulty-btn" class="diff-btn">難度：NORMAL</button>
+      </div>
+      <div class="audio-bar">
+        <div id="source-tabs" class="source-tabs">
+          <button type="button" data-source="BUILTIN" class="source-tab active">內建合成曲</button>
+          <button type="button" data-source="CUSTOM" class="source-tab">匯入音檔</button>
+          <button type="button" data-source="OFFICIAL" class="source-tab">官方歌單</button>
+        </div>
+        <span class="switcher-sep"></span>
+        <input type="file" id="audio-upload" accept="audio/*" hidden />
+        <button type="button" id="audio-upload-btn" class="upload-btn hidden">選擇音檔</button>
+        <select id="official-song-select" class="official-select hidden" aria-label="選擇官方樂曲"></select>
+        <span id="official-empty-hint" class="official-empty hidden">目前尚無官方樂曲</span>
+        <span id="track-name" class="track-name">內建合成示範曲</span>
+        <span class="switcher-sep"></span>
+        <button type="button" id="remote-btn" class="remote-btn">📱 連接手機</button>
+      </div>
+    </div>
+    <div id="remote-panel" class="remote-panel hidden" role="dialog" aria-label="手機控制器連線">
+      <div class="remote-card">
+        <div class="remote-header">
+          <h2>📱 手機外設控制器 (WebRTC P2P)</h2>
+          <button type="button" id="remote-close-btn" class="remote-close-btn" aria-label="關閉">×</button>
+        </div>
+        <div id="remote-status" class="remote-status waiting">點擊「連接手機」以建立房間...</div>
+        <div id="remote-qr-wrap" class="remote-qr-wrap">
+          <div id="remote-room-code" class="remote-room-code">房間代碼：----</div>
+          <div class="remote-qr-box">
+            <img id="remote-qr-img" width="160" height="160" alt="手機控制器 QR Code" />
+          </div>
+          <div class="remote-url-row">
+            <a id="remote-url-link" class="remote-url-text" href="./controller.html" target="_blank" rel="noopener"></a>
+            <button type="button" id="remote-copy-btn" class="remote-copy-btn">複製網址</button>
+          </div>
+          <p class="remote-tip">使用純前端 WebRTC UDP 直連，無需啟動本地伺服器。手機掃描 QR Code 或開啟連結即可配對。</p>
+        </div>
+      </div>
+    </div>
+    <canvas id="game-canvas" width="960" height="640"></canvas>
+  </main>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#060914" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" href="data:," />
+  <title>FALSUS // CHUNI 手機控制器</title>
+  <link rel="stylesheet" href="./css/controller.css" />
+</head>
+<body class="mode-falsus">
+  <header class="ctrl-bar" id="ctrl-bar">
+    <div class="status-group">
+      <span class="status-dot" id="status-dot"></span>
+      <span class="status-text" id="status-text">連線中...</span>
+      <span class="rtt-badge" id="rtt-badge">-- ms</span>
+    </div>
+
+    <div class="info-group">
+      <button type="button" class="pill-btn mode-pill" id="btn-mode" title="切換模式（需在選單或結算畫面）">In Falsus</button>
+      <button type="button" class="pill-btn diff-pill" id="btn-diff" title="切換難度（需在選單或結算畫面）">NORMAL</button>
+    </div>
+
+    <div class="action-group">
+      <button type="button" class="pill-btn start-btn" id="btn-start">開始</button>
+      <button type="button" class="pill-btn icon-btn" id="btn-settings" aria-label="設定" title="控制器設定">⚙</button>
+    </div>
+  </header>
+
+  <section class="settings-drawer hidden" id="settings-drawer">
+    <div class="drawer-row">
+      <label class="toggle-chip">
+        <input type="checkbox" id="toggle-vibrate" checked />
+        <span>震動回饋</span>
+      </label>
+      <label class="toggle-chip">
+        <input type="checkbox" id="toggle-wakelock" checked />
+        <span>防休眠</span>
+      </label>
+      <label class="toggle-chip">
+        <input type="checkbox" id="toggle-sfx" />
+        <span>按鍵音效</span>
+      </label>
+      <button type="button" class="drawer-btn" id="btn-fullscreen">全螢幕</button>
+    </div>
+    <div class="drawer-row">
+      <div class="offset-ctrl">
+        <span class="offset-label">延遲校正</span>
+        <button type="button" class="drawer-btn sm" id="btn-offset-minus">-5ms</button>
+        <span class="offset-val" id="offset-val">0 ms</span>
+        <button type="button" class="drawer-btn sm" id="btn-offset-plus">+5ms</button>
+      </div>
+      <span class="wakelock-hint" id="wakelock-hint">防休眠待命中</span>
+    </div>
+  </section>
+
+  <div class="portrait-tip" id="portrait-tip">
+    建議將手機橫向握持，操作空間更大更順手
+  </div>
+
+  <section class="room-prompt hidden" id="room-prompt">
+    <div class="room-prompt-card">
+      <p class="room-prompt-title">輸入電腦端 4 碼房間代碼</p>
+      <div class="room-prompt-row">
+        <input type="text" id="room-input" class="room-input" maxlength="4" placeholder="ABCD" autocapitalize="characters" autocomplete="off" />
+        <button type="button" id="room-join-btn" class="pill-btn start-btn">連線</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="playfield" id="playfield">
+    <!-- IN_FALSUS layout -->
+    <div class="layout-falsus" id="layout-falsus">
+      <div class="air-row-falsus" id="falsus-air-row">
+        <div class="air-pad" data-air="W">
+          <span class="pad-label">AIR</span>
+          <span class="pad-key">W</span>
+        </div>
+        <div class="air-pad" data-air="I">
+          <span class="pad-label">AIR</span>
+          <span class="pad-key">I</span>
+        </div>
+      </div>
+      <div class="lane-row-falsus" id="falsus-lane-row">
+        <div class="lane-pad" data-lane="0">
+          <span class="lane-glow"></span>
+          <span class="pad-key">D</span>
+        </div>
+        <div class="lane-pad" data-lane="1">
+          <span class="lane-glow"></span>
+          <span class="pad-key">F</span>
+        </div>
+        <div class="lane-pad" data-lane="2">
+          <span class="lane-glow"></span>
+          <span class="pad-key">J</span>
+        </div>
+        <div class="lane-pad" data-lane="3">
+          <span class="lane-glow"></span>
+          <span class="pad-key">K</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHUNITHM layout -->
+    <div class="layout-chuni" id="layout-chuni">
+      <div class="air-row-chuni" id="chuni-air-row">
+        <div class="air-pad chuni-air" data-air="SPACE">
+          <span class="pad-label">AIR 空中判定區</span>
+          <span class="pad-key">SPACE</span>
+        </div>
+      </div>
+      <div class="slider-row-chuni" id="chuni-slider-row">
+        <div class="slider-pad" data-slider="0"><span class="slider-led"></span><span class="pad-key">A</span></div>
+        <div class="slider-pad" data-slider="1"><span class="slider-led"></span><span class="pad-key">S</span></div>
+        <div class="slider-pad" data-slider="2"><span class="slider-led"></span><span class="pad-key">D</span></div>
+        <div class="slider-pad" data-slider="3"><span class="slider-led"></span><span class="pad-key">F</span></div>
+        <div class="slider-pad" data-slider="4"><span class="slider-led"></span><span class="pad-key">G</span></div>
+        <div class="slider-pad" data-slider="5"><span class="slider-led"></span><span class="pad-key">H</span></div>
+        <div class="slider-pad" data-slider="6"><span class="slider-led"></span><span class="pad-key">J</span></div>
+        <div class="slider-pad" data-slider="7"><span class="slider-led"></span><span class="pad-key">K</span></div>
+        <div class="slider-pad" data-slider="8"><span class="slider-led"></span><span class="pad-key">L</span></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script type="module" src="./js/controller.js"></script>
+</body>
+</html>
