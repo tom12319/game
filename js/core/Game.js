@@ -257,20 +257,42 @@ export class Game {
   }
 
   async _loadOfficialIndex() {
+    let indexError = '';
     if (!this.officialLoaded) {
+      const indexPath = './assets/charts/index.json';
+      const fullIndexUrl = new URL(indexPath, window.location.href).href;
       try {
-        const res = await fetch('./assets/charts/index.json', { cache: 'no-store' });
-        if (!res.ok) throw new Error('index fetch failed');
-        const list = await res.json();
-        this.officialPlaylist = Array.isArray(list) ? list : [];
+        const res = await fetch(indexPath, { cache: 'no-store' });
+        if (!res.ok) {
+          throw new Error(`無法讀取 index.json (${res.status})`);
+        }
+        let list;
+        try {
+          list = await res.json();
+        } catch {
+          throw new Error('index.json 格式錯誤');
+        }
+        if (!Array.isArray(list)) {
+          throw new Error('index.json 格式錯誤（應為陣列）');
+        }
+        this.officialPlaylist = list;
         this.officialLoaded = true;
       } catch (err) {
-        console.error('官方歌單載入失敗:', err);
+        indexError = err?.message || '無法讀取 index.json';
+        console.error(`官方歌單載入失敗 [${fullIndexUrl}]:`, err);
         this.officialPlaylist = [];
       }
     }
 
     if (this.songSource !== CONFIG.SONG_SOURCES.OFFICIAL) return;
+
+    if (indexError) {
+      this.officialSelectEl?.classList.add('hidden');
+      this.officialEmptyEl?.classList.add('hidden');
+      this.trackNameEl?.classList.remove('hidden');
+      if (this.trackNameEl) this.trackNameEl.textContent = indexError;
+      return;
+    }
 
     if (this.officialPlaylist.length === 0) {
       this.officialSelectEl?.classList.add('hidden');
@@ -306,6 +328,9 @@ export class Game {
       ? song.chart
       : `./assets/charts/${song.chart.includes('.') ? song.chart : `${song.chart}.json`}`;
 
+    const fullAudioUrl = new URL(audioPath, window.location.href).href;
+    const fullChartUrl = new URL(chartPath, window.location.href).href;
+
     if (this.trackNameEl) {
       this.trackNameEl.textContent = `載入中：${song.title}...`;
     }
@@ -315,15 +340,38 @@ export class Game {
         fetch(audioPath),
         fetch(chartPath),
       ]);
-      if (!audioRes.ok || !chartRes.ok) throw new Error('fetch failed');
 
-      const [arrayBuffer, chartJson] = await Promise.all([
-        audioRes.arrayBuffer(),
-        chartRes.json(),
-      ]);
+      if (!chartRes.ok) {
+        console.error(`譜面讀取失敗 [${fullChartUrl}]: HTTP ${chartRes.status}`);
+        throw new Error(`無法讀取譜面 (${chartRes.status})`);
+      }
+      if (!audioRes.ok) {
+        console.error(`音檔讀取失敗 [${fullAudioUrl}]: HTTP ${audioRes.status}`);
+        throw new Error(`無法讀取音檔 (${audioRes.status})`);
+      }
 
-      const decoded = await BeatmapGenerator.decodeAudio(this.audioCtx, arrayBuffer);
-      const rawNotes = Array.isArray(chartJson) ? chartJson : (Array.isArray(chartJson?.notes) ? chartJson.notes : []);
+      let chartJson;
+      try {
+        chartJson = await chartRes.json();
+      } catch (err) {
+        console.error(`譜面 JSON 解析失敗 [${fullChartUrl}]:`, err);
+        throw new Error('譜面 JSON 格式錯誤');
+      }
+
+      const rawNotes = Array.isArray(chartJson) ? chartJson : (Array.isArray(chartJson?.notes) ? chartJson.notes : null);
+      if (!rawNotes) {
+        console.error(`譜面結構無效 [${fullChartUrl}]`);
+        throw new Error('譜面 JSON 格式錯誤');
+      }
+
+      let decoded;
+      try {
+        const arrayBuffer = await audioRes.arrayBuffer();
+        decoded = await BeatmapGenerator.decodeAudio(this.audioCtx, arrayBuffer);
+      } catch (err) {
+        console.error(`音檔解碼失敗 [${fullAudioUrl}]:`, err);
+        throw new Error('音檔解碼失敗');
+      }
 
       this.officialAudioBuffer = decoded;
       this.officialChart = rawNotes;
@@ -334,11 +382,11 @@ export class Game {
         this.trackNameEl.textContent = `${song.title} (${this.officialBpm} BPM)`;
       }
     } catch (err) {
-      console.error('官方樂曲載入失敗:', err);
+      console.error(`官方樂曲載入失敗 [audio: ${fullAudioUrl}, chart: ${fullChartUrl}]:`, err);
       this.officialAudioBuffer = null;
       this.officialChart = null;
       if (this.trackNameEl) {
-        this.trackNameEl.textContent = '官方樂曲載入失敗';
+        this.trackNameEl.textContent = err?.message || '官方樂曲載入失敗';
       }
     }
   }
