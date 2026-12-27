@@ -299,10 +299,12 @@ export class Game {
     if (!song) return;
     this._initAudio();
 
-    const audioFile = song.audio.includes('.') ? song.audio : `${song.audio}.mp3`;
-    const chartFile = song.chart.includes('.') ? song.chart : `${song.chart}.json`;
-    const audioPath = `./assets/audio/${audioFile}`;
-    const chartPath = `./assets/charts/${chartFile}`;
+    const audioPath = song.audio.startsWith('./')
+      ? song.audio
+      : `./assets/audio/${song.audio.includes('.') ? song.audio : `${song.audio}.mp3`}`;
+    const chartPath = song.chart.startsWith('./')
+      ? song.chart
+      : `./assets/charts/${song.chart.includes('.') ? song.chart : `${song.chart}.json`}`;
 
     if (this.trackNameEl) {
       this.trackNameEl.textContent = `載入中：${song.title}...`;
